@@ -8,18 +8,62 @@ It runs on your own computer, opens your mailbox read-only, and doesn't send you
 
 ## Features
 
-- **Board and list views.** Applications sit in Applied, Received, Interviewing, Offer or Rejected, with the full email history on each card.
-- **Reads replies for you.** A rules-based classifier sorts each email into received, interviewing, offer or rejected. It also notices when an email asks you to do something, like picking an interview time or taking an assessment.
-- **Handles the tricky wording.** "If you are selected for an interview, we'll contact you" stays a confirmation. "Thank you for your interest, but we've decided to move forward with other candidates" is a rejection. Job alerts that mention a company you applied to are ignored.
-- **Optional AI step.** Off by default. When on, only the emails the rules can't decide are sent to Claude, with as little text as possible (details below).
-- **Add by hand or import a CSV** from the spreadsheet you already keep.
-- **Manual override.** If an email was misread, set the status yourself.
-- **Demo mode** with made-up applications and emails, so you can try it without connecting anything.
-- **Light and dark themes**, following your system setting.
+### Every reply, filed under the right application
 
-| List view | Dark theme |
-| --- | --- |
-| ![List view](docs/screenshots/list.png) | ![Dark theme](docs/screenshots/board-dark.png) |
+Each card keeps the full history of emails about that application, with what each one was and when it came. On Gmail, every email links straight to the conversation.
+
+<img src="docs/screenshots/feature-history.png" alt="An application card with its email history open" width="300">
+
+### Knows when it's your move
+
+The classifier sorts each email into received, interviewing, offer or rejected, and also notices when an email asks you to do something, like taking an assessment or picking an interview time. Those cards get a To do note.
+
+<img src="docs/screenshots/feature-actions.png" alt="Interviewing column with a To do note on a card" width="320">
+
+It handles the tricky wording too. "If you are selected for an interview, we'll contact you" stays a confirmation. "Thank you for your interest, but we've decided to move forward with other candidates" is a rejection. Job alerts that happen to mention a company you applied to are ignored.
+
+### Your search at a glance
+
+Totals across the top show how many applications you have, how many got any reply, and how many are waiting on you.
+
+<img src="docs/screenshots/feature-summary.png" alt="Summary totals: applications, reply rate, interviewing, offers, need you" width="760">
+
+### Board or list
+
+Switch between a board with one column per stage and a list with the latest activity first. Search filters both by company or role.
+
+![List view](docs/screenshots/list.png)
+
+### Add by hand or import a CSV
+
+Add an application in a few seconds, or bring in the spreadsheet you already keep. Common column names and date formats are understood.
+
+<p>
+<img src="docs/screenshots/feature-add.png" alt="Add application dialog" width="360">
+<img src="docs/screenshots/feature-import.png" alt="Import from CSV dialog" width="440">
+</p>
+
+### You have the last word
+
+Open any application to edit it, see its emails, or set the status yourself if an email was misread. A status you set always wins over the emails.
+
+<img src="docs/screenshots/feature-edit.png" alt="Edit dialog with status override and email list" width="380">
+
+### Private by default, with an optional AI step
+
+Rules run on your computer and handle most emails. You can turn on Claude for the few the rules can't decide, and the settings say exactly what gets sent.
+
+<img src="docs/screenshots/feature-privacy.png" alt="Settings: mailbox and the choice of rules only, Claude CLI or Anthropic API" width="440">
+
+### Light and dark
+
+Follows your system setting.
+
+![Dark theme](docs/screenshots/board-dark.png)
+
+### Demo mode
+
+`npm run demo` fills the app with made-up applications and a made-up mailbox, so you can try everything without connecting an account. All the pictures here come from it.
 
 ## Getting started
 
