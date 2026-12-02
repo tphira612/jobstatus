@@ -67,6 +67,14 @@ Follows your system setting.
 
 ## Getting started
 
+### On Windows
+
+Download `JobStatus.exe` from the [latest release](https://github.com/tphira612/jobstatus/releases/latest) and run it. Nothing needs installing. A small window opens to keep the app running, and the dashboard opens in your browser. Close the window to stop it.
+
+The .exe isn't code-signed, so Windows SmartScreen may warn you the first time. Choose **More info**, then **Run anyway**. To try the demo instead, run `JobStatus.exe --demo` from a terminal.
+
+### From source
+
 You need [Node.js](https://nodejs.org) 22.13 or newer. JobStatus uses Node's built-in SQLite, so there's no database to install.
 
 ```sh
@@ -98,16 +106,19 @@ Example Co,Data Analyst,2026-03-05,Referred by a friend
 
 ## Security and privacy
 
-Your job search is personal, so JobStatus is built to keep it on your machine.
+Your job search is personal, so JobStatus keeps it on your machine.
 
-| | |
-| --- | --- |
-| **Local only** | The server listens on `127.0.0.1`, so other devices on your network can't reach it. Your applications and emails are stored in `data/jobstatus.db` on your computer. |
-| **Read-only mailbox** | Folders are opened with IMAP `EXAMINE`, which can't change anything. Messages are fetched with `BODY.PEEK`, so emails you haven't opened stay unread. Nothing is moved, deleted, labeled or sent. |
-| **Encrypted password** | On Windows the app password is encrypted with DPAPI before it's written to disk. DPAPI ties the encryption to your Windows user account, so the saved file is useless if copied to another account or computer. The password is never sent back to the browser. On macOS and Linux nothing is saved; set `JOBSTATUS_IMAP_PASSWORD` in the environment instead. |
-| **No telemetry** | JobStatus makes no network requests except to your mail server and, if you turn it on, the AI step. The page loads no outside scripts, fonts or images, and a Content Security Policy blocks them. |
-| **Protected local API** | The server only answers requests addressed to `localhost`, which blocks DNS rebinding attacks. Changes must be sent as JSON from the app's own page, so another website you visit can't submit forms to it. |
-| **Easy to remove** | **Disconnect** in Settings deletes the saved login. Deleting the `data` folder removes everything. |
+The server listens on `127.0.0.1`, so other devices on your network can't reach it. Your applications and emails are stored in a SQLite file on your computer (`data/jobstatus.db` when run from source, `%LOCALAPPDATA%\JobStatus` for the .exe).
+
+The mailbox is read-only. Folders are opened with IMAP `EXAMINE`, which can't change anything, and messages are fetched with `BODY.PEEK`, so emails you haven't opened stay unread. Nothing is moved, deleted, labeled or sent.
+
+On Windows the app password is encrypted with DPAPI before it's written to disk. DPAPI ties the encryption to your Windows user account, so the saved file is useless if it's copied to another account or computer. The password is never sent back to the browser. On macOS and Linux nothing is saved, and you set `JOBSTATUS_IMAP_PASSWORD` in the environment instead.
+
+There's no telemetry. The app only talks to your mail server and, if you turn it on, the AI step. The page loads no outside scripts, fonts or images, and a Content Security Policy blocks them.
+
+The server only answers requests addressed to `localhost`, which blocks DNS rebinding attacks, and changes must be sent as JSON from the app's own page, so another website you visit can't submit forms to it.
+
+**Disconnect** in Settings deletes the saved login, and deleting the data folder removes everything.
 
 ### What the optional AI step sends
 
@@ -138,6 +149,8 @@ Emails that have already been read are skipped on later checks.
 
 ```
 src/
+  cli.js          npm start entry point
+  exe.js          Windows .exe entry point
   server.js       local web server and API
   match.js        which application an email is about
   classify.js     rules-based classifier
@@ -150,7 +163,7 @@ src/
   demo.js         made-up demo data
 web/              the page (plain HTML, CSS and JavaScript)
 test/             node:test suites
-scripts/          screenshot script
+scripts/          screenshot and .exe build scripts
 ```
 
 There's no build step and no front-end framework. The only runtime dependencies are [ImapFlow](https://github.com/postalsys/imapflow) and [Mailparser](https://github.com/nodemailer/mailparser).
@@ -172,6 +185,14 @@ npm run screenshots
 ```
 
 This starts the demo in memory and captures it with a headless browser through `playwright-core`, using your installed Edge on Windows or Chrome elsewhere (set `BROWSER_CHANNEL` to pick).
+
+## Building the .exe
+
+```sh
+npm run build:exe
+```
+
+This bundles the app with esbuild and packs it into a copy of Node using Node's [single executable application](https://nodejs.org/api/single-executable-applications.html) support, with the page files stored inside. The result is `dist/JobStatus.exe`. Most of its size is the Node runtime itself.
 
 ## License
 

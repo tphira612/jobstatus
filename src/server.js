@@ -32,8 +32,13 @@ function readSettings(file) {
   }
 }
 
-/** Builds the server. Demo mode keeps everything in memory and reads a made-up mailbox. */
-export function createApp({ demo = false, dataDir = path.join(ROOT, 'data') } = {}) {
+const readWebFile = (file) => fs.readFileSync(path.join(WEB, file));
+
+/**
+ * Builds the server. Demo mode keeps everything in memory and reads a made-up mailbox.
+ * readStatic(file) returns a page file's contents; the .exe build reads them from inside itself.
+ */
+export function createApp({ demo = false, dataDir = path.join(ROOT, 'data'), readStatic = readWebFile } = {}) {
   if (!demo) fs.mkdirSync(dataDir, { recursive: true });
   const db = openDatabase(demo ? ':memory:' : path.join(dataDir, 'jobstatus.db'));
   if (demo) seedDemo(db);
@@ -167,7 +172,7 @@ export function createApp({ demo = false, dataDir = path.join(ROOT, 'data') } = 
 
       if (req.method === 'GET' && STATIC[url]) {
         const [file, type] = STATIC[url];
-        return send(200, fs.readFileSync(path.join(WEB, file)), type);
+        return send(200, readStatic(file), type);
       }
       const handler = route(req.method, url);
       if (!handler) throw new HttpError(404, 'Not found.');
@@ -187,14 +192,18 @@ export function createApp({ demo = false, dataDir = path.join(ROOT, 'data') } = 
   return { server, db, runCheck };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
-  const demo = process.argv.includes('--demo');
-  const portArg = process.argv.find((arg) => arg.startsWith('--port='));
+/** Reads --demo and --port=N, starts the server, and resolves with its address once it is listening. */
+export async function start({ argv = process.argv, dataDir, readStatic } = {}) {
+  const demo = argv.includes('--demo');
+  const portArg = argv.find((arg) => arg.startsWith('--port='));
   const port = Number(portArg?.split('=')[1] || process.env.PORT || (demo ? 4871 : 4870));
-  const { server, runCheck } = createApp({ demo, dataDir: process.env.JOBSTATUS_DATA || undefined });
+  const { server, runCheck } = createApp({ demo, dataDir: dataDir || process.env.JOBSTATUS_DATA || undefined, readStatic });
   if (demo) await runCheck();
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`JobStatus${demo ? ' demo' : ''} is running at http://localhost:${port}`);
+  await new Promise((resolve, reject) => {
+    server.once('error', (error) => reject(error.code === 'EADDRINUSE' ? new Error(`Port ${port} is already in use. Is JobStatus already running?`) : error));
+    server.listen(port, '127.0.0.1', resolve);
   });
+  const url = `http://localhost:${port}`;
+  console.log(`JobStatus${demo ? ' demo' : ''} is running at ${url}`);
+  return { server, url };
 }

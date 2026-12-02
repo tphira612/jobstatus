@@ -13,3 +13,5 @@ data/
 CLAUDE.md
 AGENTS.md
 .github/copilot-instructions.md
+
+dist/
