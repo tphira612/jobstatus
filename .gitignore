@@ -1,0 +1,15 @@
+node_modules/
+data/
+*.log
+.env
+.env.*
+
+# Editor and assistant settings stay local.
+.vscode/
+.idea/
+.claude/
+.cursor/
+.cursorrules
+CLAUDE.md
+AGENTS.md
+.github/copilot-instructions.md
