@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobStatus</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>Demo mode. Every company and email here is made up, and nothing is saved.</div>
+  <header class="top">
+    <div class="brand"><img src="/favicon.svg" alt="" width="28" height="28"><div><h1>JobStatus</h1><p id="mail-state" class="muted"></p></div></div>
+    <div class="actions">
+      <button id="check" class="primary">Check email</button>
+      <button id="add">Add application</button>
+      <button id="import">Import CSV</button>
+      <button id="open-settings" aria-label="Settings">Settings</button>
+    </div>
+  </header>
+
+  <section class="summary" id="summary" aria-label="Totals"></section>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search company or role" aria-label="Search">
+    <div class="view-toggle" role="group" aria-label="View">
+      <button data-view="board">Board</button>
+      <button data-view="list">List</button>
+    </div>
+  </div>
+
+  <main id="applications"></main>
+  <p id="toast" class="toast" role="status" hidden></p>
+
+  <dialog id="edit-dialog">
+    <form id="edit-form" method="dialog">
+      <h2 id="edit-heading">Add application</h2>
+      <label>Company<input name="company" required autocomplete="off"></label>
+      <label>Role<input name="title" required autocomplete="off"></label>
+      <label>Applied on<input name="applied_at" type="date"></label>
+      <label>Job link<input name="url" type="url" placeholder="Optional"></label>
+      <label>Notes<textarea name="notes" rows="3" placeholder="Optional"></textarea></label>
+      <label id="override-field">Status<select name="status_override">
+        <option value="">From emails</option>
+        <option value="applied">Applied</option>
+        <option value="received">Received</option>
+        <option value="interviewing">Interviewing</option>
+        <option value="offer">Offer</option>
+        <option value="rejected">Rejected</option>
+      </select></label>
+      <div id="edit-emails"></div>
+      <p class="error" id="edit-error" hidden></p>
+      <footer>
+        <button type="button" id="delete" class="danger" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" data-close>Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog">
+    <form id="import-form" method="dialog">
+      <h2>Import from CSV</h2>
+      <p class="muted">Needs a <b>company</b> column and a <b>role</b> (or <b>title</b>) column. <b>applied</b>, <b>url</b> and <b>notes</b> are read too.</p>
+      <input type="file" id="import-file" accept=".csv,text/csv">
+      <textarea id="import-text" rows="6" placeholder="company,role,applied&#10;Example Co,Data Analyst,2026-03-05"></textarea>
+      <p class="error" id="import-error" hidden></p>
+      <footer><span class="spacer"></span><button type="button" data-close>Cancel</button><button type="submit" class="primary">Import</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form id="settings-form" method="dialog">
+      <h2>Settings</h2>
+      <h3>Mailbox</h3>
+      <div id="mailbox-connected" hidden>
+        <p id="mailbox-line"></p>
+        <button type="button" id="disconnect" class="danger">Disconnect and forget the password</button>
+      </div>
+      <div id="mailbox-setup">
+        <p class="muted">JobStatus reads your mail over IMAP with an app password, read-only. Nothing is moved, deleted or marked as read. On Windows the password is encrypted with your Windows account before it is saved.</p>
+        <label>Email address<input id="mail-email" type="email" autocomplete="off"></label>
+        <label>App password<input id="mail-password" type="password" autocomplete="off"></label>
+        <label>IMAP server<input id="mail-host" placeholder="Found from your address for common providers"></label>
+        <button type="button" id="connect" class="primary">Connect</button>
+      </div>
+      <h3>Reading emails</h3>
+      <fieldset class="ai-modes">
+        <label><input type="radio" name="aiMode" value="off"> <span><b>Rules only</b> (default). Everything stays on this computer.</span></label>
+        <label><input type="radio" name="aiMode" value="claude-cli"> <span><b>Rules, then the Claude CLI</b> for emails the rules can't decide.</span></label>
+        <label><input type="radio" name="aiMode" value="anthropic-api"> <span><b>Rules, then the Anthropic API</b> for emails the rules can't decide. Needs ANTHROPIC_API_KEY.</span></label>
+      </fieldset>
+      <p class="muted small">With AI on, an unclear email sends only the role and company, the subject, the sender's domain, and the first 600 characters of the body, with addresses, phone numbers and links removed.</p>
+      <p class="error" id="settings-error" hidden></p>
+      <footer><span class="spacer"></span><button type="button" data-close>Close</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>
